@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GuestGuide — Casa Civetta</title>
+<meta name="color-scheme" content="only light">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink: #1B2433;
+  --ink-light: #3A4A5C;
+  --slate: #6B7B8D;
+  --accent: #B8860B;
+  --accent-dark: #946C09;
+  --accent-light: #D4A843;
+  --accent-pale: #F5EDD4;
+  --parchment: #FAF8F4;
+  --parchment-dark: #F0EDE5;
+  --warm-gray: #E5E0D8;
+  --white: #FDFCFA;
+  --terracotta: #C07040;
+  --shadow: 0 4px 24px rgba(27,36,51,0.06);
+  --shadow-lg: 0 16px 48px rgba(27,36,51,0.09);
+  color-scheme: only light;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Lato', sans-serif;
+  background: var(--white) !important;
+  color: var(--ink) !important;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+.lang-bar {
+  position: fixed; top: 0; width: 100%; z-index: 1000;
+  background: rgba(27,36,51,0.95); backdrop-filter: blur(16px);
+  padding: 10px 0; display: flex; justify-content: center; gap: 12px;
+}
+.lang-bar button {
+  background: none; border: 1px solid rgba(184,134,11,0.3);
+  color: rgba(255,255,255,0.6); padding: 5px 16px; border-radius: 20px;
+  font-size: 12px; cursor: pointer; font-family: 'Lato', sans-serif;
+  letter-spacing: 1px; transition: all 0.3s;
+}
+.lang-bar button.active, .lang-bar button:hover {
+  background: var(--accent); border-color: var(--accent); color: #fff;
+}
+
+.hero {
+  position: relative; min-height: 100vh; display: flex; flex-direction: column;
+  justify-content: center; align-items: center; text-align: center;
+  padding: 80px 24px 40px;
+  background: linear-gradient(175deg, #141B26 0%, #1B2433 40%, #0F1318 100%);
+  overflow: hidden;
+}
+.hero::before {
+  content: ''; position: absolute; inset: 0;
+  background: url('https://images.unsplash.com/photo-1553342385-111fd6bc6ab3?w=1600&q=80') center/cover;
+  opacity: 0.12;
+}
+.hero::after {
+  content: ''; position: absolute; inset: 0;
+  background: radial-gradient(ellipse at center bottom, rgba(184,134,11,0.06) 0%, transparent 60%);
+}
+.hero-ornament {
+  position: relative; width: 60px; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  margin-bottom: 28px;
+}
+.hero-labels {
+  position: relative; display: flex; gap: 28px; margin-bottom: 28px;
+  flex-wrap: wrap; justify-content: center;
+}
+.hero-labels span {
+  font-weight: 300; font-size: 11px; letter-spacing: 5px;
+  text-transform: uppercase; color: var(--accent-light); opacity: 0.7;
+}
+.hero-labels span:not(:last-child)::after {
+  content: '·'; margin-left: 28px; color: var(--accent-light); opacity: 0.4;
+}
+.hero h1 {
+  position: relative; font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(2.6rem, 7vw, 4.8rem); color: #fff; line-height: 1.1;
+  max-width: 750px; margin-bottom: 12px; font-weight: 300;
+}
+.hero h1 em { color: var(--accent-light); font-style: italic; font-weight: 400; }
+.hero .subtitle {
+  position: relative; font-size: 16px; color: rgba(255,255,255,0.55);
+  font-weight: 300; max-width: 500px; line-height: 1.7; margin-bottom: 40px;
+}
+.hero-stats {
+  position: relative; display: flex; gap: 36px; margin-bottom: 40px;
+  flex-wrap: wrap; justify-content: center;
+}
+.hero-stats .stat { text-align: center; }
+.hero-stats .stat-num {
+  font-family: 'Cormorant Garamond', serif; font-size: 34px;
+  color: var(--accent-light); font-weight: 300;
+}
+.hero-stats .stat-label {
+  font-size: 10px; letter-spacing: 3px; text-transform: uppercase;
+  color: rgba(255,255,255,0.35); margin-top: 4px;
+}
+.hero-cta {
+  position: relative; display: inline-flex; align-items: center; gap: 10px;
+  background: transparent; color: var(--accent-light); padding: 16px 36px;
+  border: 1px solid var(--accent-light); text-decoration: none; font-size: 11px;
+  font-weight: 700; letter-spacing: 3px; text-transform: uppercase; transition: all 0.4s;
+}
+.hero-cta:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+.scroll-hint {
+  position: relative; margin-top: 48px; font-size: 10px; letter-spacing: 4px;
+  text-transform: uppercase; color: rgba(255,255,255,0.25);
+  animation: floatDown 2.5s ease-in-out infinite;
+}
+@keyframes floatDown {
+  0%, 100% { transform: translateY(0); opacity: 0.25; }
+  50% { transform: translateY(10px); opacity: 0.5; }
+}
+
+.quick-nav {
+  position: sticky; top: 40px; z-index: 999;
+  background: rgba(253,252,250,0.97); backdrop-filter: blur(16px);
+  border-bottom: 1px solid rgba(184,134,11,0.12);
+  display: flex; justify-content: center; gap: 0; padding: 0; overflow-x: auto;
+}
+.quick-nav a {
+  display: flex; align-items: center; gap: 8px; padding: 16px 18px;
+  text-decoration: none; color: var(--ink-light); font-size: 11px; font-weight: 700;
+  letter-spacing: 1.5px; text-transform: uppercase; white-space: nowrap;
+  transition: all 0.3s; border-bottom: 2px solid transparent;
+}
+.quick-nav a:hover, .quick-nav a.active {
+  color: var(--accent-dark); border-bottom-color: var(--accent);
+}
+.quick-nav a svg {
+  width: 16px; height: 16px; stroke: currentColor; fill: none;
+  stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round;
+}
+
+.section { max-width: 780px; margin: 0 auto; padding: 72px 24px; }
+.section-label {
+  font-size: 10px; letter-spacing: 4px; text-transform: uppercase;
+  color: var(--accent); font-weight: 700; margin-bottom: 10px;
+}
+.section-title {
+  font-family: 'Cormorant Garamond', serif; font-size: clamp(1.8rem, 4vw, 2.6rem);
+  color: var(--ink); margin-bottom: 36px; font-weight: 400;
+}
+.divider {
+  width: 40px; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  margin: 0 auto;
+}
+
+.card {
+  background: var(--parchment); border-radius: 20px; padding: 36px;
+  box-shadow: var(--shadow); border: 1px solid rgba(184,134,11,0.1);
+}
+.card-row {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 18px 0; border-bottom: 1px solid rgba(184,134,11,0.1);
+}
+.card-row:last-child { border-bottom: none; }
+.card-label {
+  font-size: 10px; color: var(--slate); text-transform: uppercase;
+  letter-spacing: 2px; font-weight: 700;
+}
+.card-value {
+  font-size: 17px; font-weight: 700; color: var(--ink);
+  display: flex; align-items: center; gap: 12px;
+}
+.copy-btn {
+  background: var(--accent); color: #fff; border: none;
+  padding: 6px 16px; border-radius: 4px; font-size: 10px; cursor: pointer;
+  font-family: 'Lato', sans-serif; font-weight: 700; letter-spacing: 1px;
+  text-transform: uppercase; transition: all 0.3s;
+}
+.copy-btn:hover { background: var(--accent-dark); }
+
+.placeholder-tag {
+  display: inline-block; background: var(--accent-pale); color: var(--accent-dark);
+  padding: 4px 12px; border-radius: 4px; font-size: 12px; font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.times-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 32px; }
+.time-card {
+  background: var(--parchment); border-radius: 20px; padding: 32px; text-align: center;
+  box-shadow: var(--shadow); border: 1px solid rgba(184,134,11,0.1);
+}
+.time-card .icon { width: 40px; height: 40px; margin: 0 auto 12px; display: flex; align-items: center; justify-content: center; }
+.time-card .icon svg { width: 28px; height: 28px; stroke: var(--accent); fill: none; stroke-width: 1.5; }
+.time-card .label {
+  font-size: 10px; color: var(--slate); text-transform: uppercase;
+  letter-spacing: 2px; font-weight: 700; margin-bottom: 10px;
+}
+.time-card .time {
+  font-family: 'Cormorant Garamond', serif; font-size: 26px; font-weight: 400; color: var(--ink);
+}
+
+.whatsapp-note {
+  background: var(--parchment); border-radius: 20px; padding: 24px 28px;
+  display: flex; align-items: center; gap: 16px; box-shadow: var(--shadow);
+  border: 1px solid rgba(184,134,11,0.1); margin-bottom: 32px;
+}
+.whatsapp-note svg { width: 28px; height: 28px; fill: #25D366; flex-shrink: 0; }
+.whatsapp-note p { font-size: 14px; color: #555; line-height: 1.5; }
+.whatsapp-note a { color: var(--ink-light); font-weight: 700; text-decoration: none; }
+.whatsapp-note a:hover { color: var(--accent); }
+
+.step { display: flex; gap: 24px; padding: 28px 0; border-bottom: 1px solid rgba(184,134,11,0.08); }
+.step:last-child { border-bottom: none; }
+.step-num {
+  flex-shrink: 0; width: 44px; height: 44px; border-radius: 50%;
+  border: 1px solid var(--accent); color: var(--accent);
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Cormorant Garamond', serif; font-size: 20px;
+}
+.step-content h4 {
+  font-family: 'Cormorant Garamond', serif; font-size: 18px; font-weight: 600;
+  color: var(--ink); margin-bottom: 6px;
+}
+.step-content p { font-size: 14px; color: #666; line-height: 1.65; }
+
+.accordion-item {
+  background: var(--parchment); border-radius: 20px; margin-bottom: 12px;
+  overflow: hidden; box-shadow: var(--shadow); border: 1px solid rgba(184,134,11,0.1);
+}
+.accordion-header {
+  display: flex; align-items: center; gap: 16px; padding: 22px 28px;
+  cursor: pointer; font-weight: 700; font-size: 15px; color: var(--ink);
+  transition: background 0.3s;
+}
+.accordion-header:hover { background: rgba(184,134,11,0.04); }
+.accordion-header .acc-icon { width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; }
+.accordion-header .acc-icon svg { width: 20px; height: 20px; stroke: var(--accent); fill: none; stroke-width: 1.5; }
+.accordion-header .chevron { margin-left: auto; transition: transform 0.3s; color: var(--accent); font-size: 14px; }
+.accordion-body { max-height: 0; overflow: hidden; transition: max-height 0.4s ease; padding: 0 28px; }
+.accordion-body.open { max-height: 600px; padding: 0 28px 24px; }
+.accordion-body ul { list-style: none; padding: 0; }
+.accordion-body li { padding: 10px 0; font-size: 14px; color: #555; line-height: 1.55; border-bottom: 1px solid rgba(184,134,11,0.06); }
+.accordion-body li:last-child { border-bottom: none; }
+
+.transport-card {
+  background: var(--parchment); border-radius: 20px; padding: 28px 32px;
+  margin-bottom: 16px; box-shadow: var(--shadow); border: 1px solid rgba(184,134,11,0.1);
+}
+.transport-card h4 { font-family: 'Cormorant Garamond', serif; font-size: 18px; font-weight: 600; color: var(--ink); margin-bottom: 8px; }
+.transport-card p { font-size: 14px; color: #666; line-height: 1.6; margin-bottom: 14px; }
+.transport-badge {
+  display: inline-block; background: var(--ink); color: var(--accent-pale);
+  padding: 5px 14px; border-radius: 4px; font-size: 11px; font-weight: 700;
+}
+.transport-link {
+  display: inline-block; margin-top: 12px; margin-right: 12px;
+  color: var(--terracotta); text-decoration: none; font-size: 13px;
+  font-weight: 700; transition: color 0.3s;
+}
+.transport-link:hover { color: var(--accent-dark); }
+
+.reco-category { margin-bottom: 52px; }
+.reco-category h3 {
+  font-family: 'Cormorant Garamond', serif; font-size: 24px; font-weight: 500;
+  color: var(--ink); margin-bottom: 24px; padding-bottom: 12px;
+  border-bottom: 1px solid rgba(184,134,11,0.15);
+}
+.reco-card {
+  display: flex; gap: 0; background: var(--parchment); border-radius: 20px;
+  overflow: hidden; margin-bottom: 16px; box-shadow: var(--shadow);
+  border: 1px solid rgba(184,134,11,0.1); transition: transform 0.4s ease, box-shadow 0.4s ease;
+}
+.reco-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+.reco-accent {
+  width: 6px; flex-shrink: 0;
+  background: linear-gradient(180deg, var(--accent) 0%, var(--accent-light) 100%);
+}
+.reco-accent.eat { background: linear-gradient(180deg, var(--terracotta) 0%, #D4956A 100%); }
+.reco-accent.drink { background: linear-gradient(180deg, var(--accent-dark) 0%, var(--accent) 100%); }
+.reco-accent.see { background: linear-gradient(180deg, var(--ink-light) 0%, var(--slate) 100%); }
+.reco-accent.util { background: linear-gradient(180deg, var(--warm-gray) 0%, var(--slate) 100%); }
+.reco-body { padding: 20px 24px; flex: 1; display: flex; flex-direction: column; justify-content: center; }
+.reco-body h4 { font-family: 'Cormorant Garamond', serif; font-size: 19px; font-weight: 600; color: var(--ink); margin-bottom: 6px; }
+.reco-body p { font-size: 13px; color: #666; line-height: 1.55; margin-bottom: 10px; }
+.reco-meta { display: flex; align-items: center; gap: 14px; font-size: 12px; color: var(--slate); font-weight: 700; }
+.reco-links { display: flex; gap: 10px; margin-top: 10px; }
+.reco-links a {
+  display: inline-block; padding: 7px 16px; border-radius: 4px; font-size: 11px;
+  font-weight: 700; text-decoration: none; letter-spacing: 0.5px; transition: all 0.3s;
+}
+.reco-links .dir-link { background: var(--ink); color: var(--accent-pale); }
+.reco-links .dir-link:hover { background: var(--ink-light); }
+
+.note-card {
+  background: rgba(184,134,11,0.06); border: 1px solid rgba(184,134,11,0.15);
+  border-radius: 16px; padding: 20px 24px; margin-top: 24px;
+}
+.note-card p { font-size: 13px; color: var(--ink-light); line-height: 1.6; }
+.note-card strong { color: var(--terracotta); }
+
+.checkout-list { list-style: none; padding: 0; }
+.checkout-list li {
+  display: flex; align-items: center; gap: 14px; padding: 16px 0;
+  border-bottom: 1px solid rgba(184,134,11,0.08); font-size: 15px; color: var(--ink-light);
+}
+.checkout-list li:last-child { border-bottom: none; }
+.checkout-list .check-circle {
+  width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid var(--accent);
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  color: var(--accent); font-size: 14px;
+}
+
+.emergency-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.emergency-card {
+  display: flex; align-items: center; gap: 16px; background: var(--parchment);
+  border-radius: 20px; padding: 24px; text-decoration: none; color: var(--ink);
+  box-shadow: var(--shadow); border: 1px solid rgba(184,134,11,0.1); transition: all 0.4s;
+}
+.emergency-card:hover {
+  background: var(--ink); border-color: var(--ink); color: var(--accent-pale);
+  transform: translateY(-3px); box-shadow: var(--shadow-lg);
+}
+.emergency-card .em-icon svg { width: 24px; height: 24px; stroke: var(--terracotta); fill: none; stroke-width: 1.5; }
+.emergency-card:hover .em-icon svg { stroke: var(--accent-light); }
+.emergency-card .em-icon .wa-icon { fill: #25D366; stroke: none; }
+.emergency-card:hover .em-icon .wa-icon { fill: var(--accent-light); }
+.emergency-card .em-label { font-size: 11px; color: var(--slate); letter-spacing: 1px; text-transform: uppercase; }
+.emergency-card:hover .em-label { color: rgba(212,168,67,0.7); }
+.emergency-card .em-value { font-family: 'Cormorant Garamond', serif; font-size: 18px; font-weight: 600; }
+
+.footer {
+  text-align: center; padding: 56px 24px; background: #141B26;
+  color: rgba(255,255,255,0.45);
+}
+.footer-ornament { width: 40px; height: 1px; background: linear-gradient(90deg, transparent, var(--accent), transparent); margin: 0 auto 24px; }
+.footer-logo { font-family: 'Cormorant Garamond', serif; font-size: 24px; color: var(--accent-light); margin-bottom: 8px; font-weight: 400; letter-spacing: 2px; }
+.footer p { font-size: 13px; line-height: 1.7; }
+.footer .powered { margin-top: 24px; font-size: 10px; letter-spacing: 2px; text-transform: uppercase; opacity: 0.4; }
+
+@media (max-width: 600px) {
+  .quick-nav a { padding: 14px 10px; font-size: 10px; letter-spacing: 1px; }
+  .times-grid { grid-template-columns: 1fr; }
+  .reco-body { padding: 16px 20px; }
+  .emergency-grid { grid-template-columns: 1fr; }
+  .hero-stats { gap: 24px; }
+  .section { padding: 56px 20px; }
+  .card { padding: 28px 20px; }
+  .transport-card { padding: 24px 20px; }
+}
+
+.fade-in { opacity: 0; transform: translateY(24px); transition: opacity 0.7s ease, transform 0.7s ease; }
+.fade-in.visible { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+
+<div class="lang-bar">
+  <button class="active">IT</button>
+  <button>EN</button>
+  <button>ES</button>
+</div>
+
+<section class="hero">
+  <div class="hero-ornament"></div>
+  <div class="hero-labels">
+    <span>Bergamo</span>
+    <span>Piazza Pontida</span>
+    <span>4° Piano</span>
+  </div>
+  <h1>Benvenuti a<br><em>Casa Civetta</em></h1>
+  <p class="subtitle">55 mq di design nel cuore storico di Bergamo, con vista sui tetti della città e le montagne</p>
+  <div class="hero-stats">
+    <div class="stat"><div class="stat-num">4</div><div class="stat-label">Ospiti</div></div>
+    <div class="stat"><div class="stat-num">1</div><div class="stat-label">Camera</div></div>
+    <div class="stat"><div class="stat-num">1</div><div class="stat-label">Bagno</div></div>
+    <div class="stat"><div class="stat-num">55</div><div class="stat-label">m²</div></div>
+  </div>
+  <a href="https://www.google.com/maps/search/Piazza+Pontida+Bergamo" class="hero-cta" target="_blank">Vedi su Google Maps</a>
+  <div class="scroll-hint">Scorri</div>
+</section>
+
+<nav class="quick-nav">
+  <a href="#wifi"><svg viewBox="0 0 24 24"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="20" r="1"/></svg>Wi-Fi</a>
+  <a href="#checkin"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Check-in</a>
+  <a href="#house"><svg viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>La Casa</a>
+  <a href="#transport"><svg viewBox="0 0 24 24"><path d="M9 20l-5.447-2.724A1 1 0 0 1 3 16.382V5.618a1 1 0 0 1 1.447-.894L9 7m0 13l6-3m-6 3V7m6 10l5.447 2.724A1 1 0 0 0 21 18.382V7.618a1 1 0 0 0-.553-.894L15 4m0 13V4m0 0L9 7"/></svg>Trasporti</a>
+  <a href="#places"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>Consigli</a>
+  <a href="#checkout"><svg viewBox="0 0 24 24"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>Check-out</a>
+</nav>
+
+<!-- WI-FI -->
+<section id="wifi" class="section fade-in">
+  <div class="section-label">Connessione</div>
+  <h2 class="section-title">Wi-Fi</h2>
+  <div class="card">
+    <div class="card-row">
+      <span class="card-label">Nome Rete</span>
+      <span class="card-value">CIVETTA-Guest-5G</span>
+    </div>
+    <div class="card-row">
+      <span class="card-label">Password</span>
+      <span class="card-value">Bergamo2025!<button class="copy-btn" onclick="copyText('Bergamo2025!')">Copia</button></span>
+    </div>
+  </div>
+</section>
+<div class="divider"></div>
+
+<!-- CHECK-IN -->
+<section id="checkin" class="section fade-in">
+  <div class="section-label">Orari</div>
+  <h2 class="section-title">Check-in & Check-out</h2>
+  <div class="times-grid">
+    <div class="time-card">
+      <div class="icon"><svg viewBox="0 0 24 24"><path d="M15 3v4a1 1 0 0 0 1 1h4"/><path d="M18 17h-7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4l5 5v7a2 2 0 0 1-2 2z"/><path d="M16 17v2a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h2"/></svg></div>
+      <div class="label">Check-in</div>
+      <div class="time">Dalle 15:00</div>
+    </div>
+    <div class="time-card">
+      <div class="icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg></div>
+      <div class="label">Check-out</div>
+      <div class="time">Entro le 10:00</div>
+    </div>
+  </div>
+
+  <div class="whatsapp-note">
+    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+    <p>Problemi con l'accesso? <a href="https://wa.me/393401234567">Contattami su WhatsApp</a></p>
+  </div>
+
+  <div class="section-label" style="margin-top: 40px;">Istruzioni</div>
+  <h2 class="section-title">Self Check-in — Smart Lock</h2>
+
+  <div class="step"><div class="step-num">1</div><div class="step-content"><h4>Entra nel portone</h4><p>Portone principale della palazzina. Digita <strong>4821</strong> sul citofono e spingi il portone dopo il bip.</p></div></div>
+  <div class="step"><div class="step-num">2</div><div class="step-content"><h4>Sali al 4° piano</h4><p>Non c'è ascensore — sono 4 rampe di scale. Porta leggero!</p></div></div>
+  <div class="step"><div class="step-num">3</div><div class="step-content"><h4>Apri con Smart Lock</h4><p>La porta si apre con codice digitale. Digita <strong>7390#</strong> sulla tastiera e attendi il click.</p></div></div>
+  <div class="step"><div class="step-num">4</div><div class="step-content"><h4>Sei a casa!</h4><p>Fai come se fossi a casa tua. Scrivici su WhatsApp per qualsiasi necessità — rispondiamo entro un'ora.</p></div></div>
+
+  <div class="note-card" style="margin-top: 24px;">
+    <p><strong>Nota:</strong> La palazzina è storica, al 4° piano senza ascensore. Alcuni spazi (caffetteria/lettura e terrazza attico) sono condivisi con l'appartamento adiacente degli host.</p>
+  </div>
+</section>
+<div class="divider"></div>
+
+<!-- LA CASA -->
+<section id="house" class="section fade-in">
+  <div class="section-label">La Tua Casa</div>
+  <h2 class="section-title">Casa Civetta — 55 m²</h2>
+
+  <div class="accordion-item">
+    <div class="accordion-header" onclick="toggleAccordion(this)">
+      <span class="acc-icon"><svg viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span>
+      L'Appartamento
+      <span class="chevron">▾</span>
+    </div>
+    <div class="accordion-body open"><ul>
+      <li>Camera da letto con letto matrimoniale — separabile con tenda a pannello</li>
+      <li>Zona giorno con divano (utilizzabile come divano letto)</li>
+      <li>Cucina attrezzata completa</li>
+      <li>Bagno con doccia</li>
+      <li>Vista magnifica sui tetti della città e sulle montagne</li>
+      <li>Ambienti recentemente rinnovati in palazzina storica</li>
+      <li>TV e Wi-Fi</li>
+      <li>Lavatrice gratuita nell'alloggio</li>
+    </ul></div>
+  </div>
+
+  <div class="accordion-item">
+    <div class="accordion-header" onclick="toggleAccordion(this)">
+      <span class="acc-icon"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
+      Spazi Condivisi
+      <span class="chevron">▾</span>
+    </div>
+    <div class="accordion-body"><ul>
+      <li><strong>Coffee & Reading Room</strong> — spazio caffè e lettura condiviso con l'appartamento adiacente degli host</li>
+      <li><strong>Terrazza Attico</strong> — penthouse con vista su Città Alta. Perfetta per aperitivi al tramonto</li>
+    </ul></div>
+  </div>
+
+  <div class="accordion-item">
+    <div class="accordion-header" onclick="toggleAccordion(this)">
+      <span class="acc-icon"><svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></span>
+      Regole della Casa
+      <span class="chevron">▾</span>
+    </div>
+    <div class="accordion-body"><ul>
+      <li><strong>Massimo 4 ospiti</strong></li>
+      <li><strong>No feste</strong> — è una palazzina storica residenziale</li>
+      <li>Rispetta il silenzio dopo le 22:00</li>
+      <li>No fumo all'interno dell'appartamento</li>
+      <li>Raccolta differenziata — segui le istruzioni nel mobile cucina</li>
+      <li>Tratta la casa con rispetto — è anche la nostra</li>
+      <li>Rispetta gli spazi condivisi (terrazza e reading room)</li>
+    </ul></div>
+  </div>
+
+  <div class="accordion-item">
+    <div class="accordion-header" onclick="toggleAccordion(this)">
+      <span class="acc-icon"><svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></span>
+      Nota Sicurezza
+      <span class="chevron">▾</span>
+    </div>
+    <div class="accordion-body"><ul>
+      <li><strong>Dal listing Airbnb:</strong> nessun rilevatore di monossido di carbonio e nessun rilevatore di fumo segnalati</li>
+      <li>In caso di emergenza, chiama il 112</li>
+    </ul></div>
+  </div>
+</section>
+<div class="divider"></div>
+
+<!-- TRANSPORT -->
+<section id="transport" class="section fade-in">
+  <div class="section-label">Come Arrivare</div>
+  <h2 class="section-title">Trasporti</h2>
+  <div class="transport-card"><h4>Da Aeroporto Orio al Serio (BGY)</h4><p>L'aeroporto di Bergamo è vicinissimo. Bus ATB linea 1 o taxi fino a Piazza Pontida.</p><span class="transport-badge">~15–20 min</span><br><a href="https://www.google.com/maps/dir/Orio+al+Serio+Airport/Piazza+Pontida+Bergamo" class="transport-link" target="_blank">Indicazioni →</a></div>
+  <div class="transport-card"><h4>Dalla Stazione Ferroviaria di Bergamo</h4><p>A pochi minuti a piedi dall'appartamento. Scendi e percorri Via Papa Giovanni XXIII verso il centro.</p><span class="transport-badge">~10 min a piedi</span><br><a href="https://www.google.com/maps/dir/Stazione+Bergamo/Piazza+Pontida+Bergamo" class="transport-link" target="_blank">Indicazioni →</a></div>
+  <div class="transport-card"><h4>In Auto</h4><p>Uscita autostradale Bergamo. Parcheggio consigliato: Parking Fara (Via Fara, 2) — coperto, 24h, a 5 minuti a piedi. Zona centro a traffico limitato, verifica gli orari ZTL.</p><span class="transport-badge">~5 min a piedi dal parcheggio</span><br><a href="https://www.google.com/maps/dir//Parcheggio+Fara+Bergamo" class="transport-link" target="_blank">Indicazioni →</a></div>
+  <div class="transport-card"><h4>Funicolare per Città Alta</h4><p>La stazione della funicolare è a pochi passi dall'appartamento. Sale a Città Alta in 3 minuti — un'esperienza imperdibile!</p><span class="transport-badge">~5 min a piedi</span><br><a href="https://www.google.com/maps/dir//Funicolare+Bergamo+Alta" class="transport-link" target="_blank">Indicazioni →</a></div>
+</section>
+<div class="divider"></div>
+
+<!-- CONSIGLI -->
+<section id="places" class="section fade-in">
+  <div class="section-label">Consigli dell'Host</div>
+  <h2 class="section-title">I Nostri Posti Preferiti</h2>
+
+  <div class="reco-category">
+    <h3>Mangiare</h3>
+    <div class="reco-card">
+      <div class="reco-accent eat"></div>
+      <div class="reco-body"><h4>La Colombina</h4><p>Trattoria in Borgo Canale, verso Città Alta. Casoncelli alla bergamasca come da tradizione. Prenotate!</p><div class="reco-meta"><span>★★★★★</span><span>8 min a piedi</span></div><div class="reco-links"><a href="https://www.google.com/maps/dir//Antica+Trattoria+La+Colombina+Bergamo" class="dir-link" target="_blank">Indicazioni</a></div></div>
+    </div>
+    <div class="reco-card">
+      <div class="reco-accent eat"></div>
+      <div class="reco-body"><h4>Biif</h4><p>Proprio in Piazza Pontida, sotto casa. Pizza napoletana, hamburger premium e atmosfera conviviale.</p><div class="reco-meta"><span>★★★★½</span><span>1 min a piedi</span></div><div class="reco-links"><a href="https://www.google.com/maps/dir//Biif+Piazza+Pontida+Bergamo" class="dir-link" target="_blank">Indicazioni</a></div></div>
+    </div>
+    <div class="reco-card">
+      <div class="reco-accent eat"></div>
+      <div class="reco-body"><h4>Osteria Tre Gobbi</h4><p>Cucina bergamasca raffinata nel centro di Bergamo bassa. Ottimo per una cena speciale.</p><div class="reco-meta"><span>★★★★½</span><span>5 min a piedi</span></div><div class="reco-links"><a href="https://www.google.com/maps/dir//Osteria+Tre+Gobbi+Bergamo" class="dir-link" target="_blank">Indicazioni</a></div></div>
+    </div>
+  </div>
+
+  <div class="reco-category">
+    <h3>Bere</h3>
+    <div class="reco-card">
+      <div class="reco-accent drink"></div>
+      <div class="reco-body"><h4>Le Iris</h4><p>Ristorante e cocktail bar con vini delle migliori etichette. Aperitivo elegante su Viale Vittorio Emanuele.</p><div class="reco-meta"><span>★★★★★</span><span>5 min a piedi</span></div><div class="reco-links"><a href="https://www.google.com/maps/dir//Le+Iris+Bergamo" class="dir-link" target="_blank">Indicazioni</a></div></div>
+    </div>
+    <div class="reco-card">
+      <div class="reco-accent drink"></div>
+      <div class="reco-body"><h4>Caffè del Tasso</h4><p>Il caffè storico di Città Alta, in Piazza Vecchia. Aperto dal 1476 — un espresso con vista sulla piazza più bella.</p><div class="reco-meta"><span>★★★★★</span><span>15 min a piedi</span></div><div class="reco-links"><a href="https://www.google.com/maps/dir//Caffe+del+Tasso+Bergamo" class="dir-link" target="_blank">Indicazioni</a></div></div>
+    </div>
+  </div>
+
+  <div class="reco-category">
+    <h3>Da Vedere</h3>
+    <div class="reco-card">
+      <div class="reco-accent see"></div>
+      <div class="reco-body"><h4>Città Alta</h4><p>Salite con la funicolare! Piazza Vecchia, Basilica di Santa Maria Maggiore, Cappella Colleoni, Mura Venete UNESCO.</p><div class="reco-meta"><span>★★★★★</span><span>5 min</span></div><div class="reco-links"><a href="https://www.google.com/maps/dir//Citta+Alta+Bergamo" class="dir-link" target="_blank">Indicazioni</a></div></div>
+    </div>
+    <div class="reco-card">
+      <div class="reco-accent see"></div>
+      <div class="reco-body"><h4>Accademia Carrara</h4><p>Pinacoteca con capolavori di Raffaello, Botticelli, Bellini. Uno dei musei più importanti del Nord Italia.</p><div class="reco-meta"><span>★★★★★</span><span>10 min</span></div><div class="reco-links"><a href="https://www.google.com/maps/dir//Accademia+Carrara+Bergamo" class="dir-link" target="_blank">Indicazioni</a></div></div>
+    </div>
+    <div class="reco-card">
+      <div class="reco-accent see"></div>
+      <div class="reco-body"><h4>Mura Venete — UNESCO</h4><p>Patrimonio mondiale. Passeggiate lungo le mura per viste spettacolari sulla pianura e le Alpi. Perfetto al tramonto.</p><div class="reco-meta"><span>🏆 UNESCO</span><span>10 min</span></div><div class="reco-links"><a href="https://www.google.com/maps/dir//Mura+Venete+Bergamo" class="dir-link" target="_blank">Indicazioni</a></div></div>
+    </div>
+  </div>
+
+  <div class="reco-category">
+    <h3>Servizi Utili</h3>
+    <div class="reco-card">
+      <div class="reco-accent util"></div>
+      <div class="reco-body"><h4>Supermercato</h4><p>Diversi minimarket e supermercati nel raggio di 5 minuti a piedi da Piazza Pontida.</p><div class="reco-meta"><span>~3 min</span></div></div>
+    </div>
+  </div>
+</section>
+<div class="divider"></div>
+
+<!-- CHECK-OUT -->
+<section id="checkout" class="section fade-in">
+  <div class="section-label">Prima di partire</div>
+  <h2 class="section-title">Checklist Check-out</h2>
+  <ul class="checkout-list">
+    <li><span class="check-circle">✓</span>Porta fuori i rifiuti — bidoni nel cortile, segui la differenziata</li>
+    <li><span class="check-circle">✓</span>Piatti lavati o nella lavastoviglie (se presente)</li>
+    <li><span class="check-circle">✓</span>Chiudi tutte le finestre</li>
+    <li><span class="check-circle">✓</span>Spegni luci e aria condizionata</li>
+    <li><span class="check-circle">✓</span>Chiudi la porta — la Smart Lock si blocca automaticamente</li>
+    <li><span class="check-circle">✓</span>Scrivici su WhatsApp per dirci che sei partito</li>
+  </ul>
+</section>
+<div class="divider"></div>
+
+<!-- EMERGENZE -->
+<section id="emergency" class="section fade-in">
+  <div class="section-label">Contatti Utili</div>
+  <h2 class="section-title">Emergenze</h2>
+  <div class="emergency-grid">
+    <a href="tel:112" class="emergency-card">
+      <span class="em-icon"><svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></span>
+      <div><div class="em-label">Emergenze</div><div class="em-value">112</div></div>
+    </a>
+    <a href="https://wa.me/393401234567" class="emergency-card" target="_blank">
+      <span class="em-icon"><svg viewBox="0 0 24 24" class="wa-icon" fill="#25D366" stroke="none"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg></span>
+      <div><div class="em-label">Il tuo Host — Massi & Sara</div><div class="em-value">+39 340 123 4567</div></div>
+    </a>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="footer-ornament"></div>
+  <div class="footer-logo">GuestGuide</div>
+  <p>Questa guida è stata creata con cura dal tuo host.<br>Buon soggiorno a Bergamo.</p>
+  <p class="powered">Powered by GuestGuide Italy</p>
+</footer>
+
+<script>
+function copyText(text) {
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = event.target; btn.textContent = 'Copiato!';
+    setTimeout(() => btn.textContent = 'Copia', 2000);
+  });
+}
+function toggleAccordion(header) {
+  const body = header.nextElementSibling;
+  const chevron = header.querySelector('.chevron');
+  const isOpen = body.classList.contains('open');
+  document.querySelectorAll('.accordion-body').forEach(b => b.classList.remove('open'));
+  document.querySelectorAll('.chevron').forEach(c => c.style.transform = 'rotate(0)');
+  if (!isOpen) { body.classList.add('open'); chevron.style.transform = 'rotate(180deg)'; }
+}
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('visible'); });
+}, { threshold: 0.1 });
+document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+const sections = document.querySelectorAll('section[id]');
+const navLinks = document.querySelectorAll('.quick-nav a');
+window.addEventListener('scroll', () => {
+  let current = '';
+  sections.forEach(s => { if (pageYOffset >= s.offsetTop - 120) current = s.getAttribute('id'); });
+  navLinks.forEach(l => { l.classList.remove('active'); if (l.getAttribute('href') === '#' + current) l.classList.add('active'); });
+});
+</script>
+</body>
+</html>
